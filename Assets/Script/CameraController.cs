@@ -2,45 +2,74 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Nama script camera
 public class CameraController : MonoBehaviour
 {
-    // Variabel untuk menyimpan posisi dan rotasi target (Pemain) yang akan diikuti
+    // =========================
+    // TARGET PLAYER
+    // =========================
+
+    // Menyimpan transform (posisi) player
     Transform target;
 
-    // Variabel yang dibutuhkan oleh fungsi SmoothDamp untuk menyimpan kecepatan pergerakan kamera saat ini
+    // =========================
+    // SMOOTH CAMERA
+    // =========================
+
+    // Dipakai oleh SmoothDamp untuk menghitung gerakan halus kamera
     Vector3 velocity = Vector3.zero;
 
-    // Menampilkan slider di Unity Inspector dengan rentang 0 hingga 1.
-    // Variabel ini menentukan seberapa halus/lama jeda waktu kamera saat menyusul target.
+    // Slider di Inspector dari 0 - 1
+    // Semakin kecil = kamera makin cepat mengikuti
+    // Semakin besar = kamera makin halus/lambat
     [Range(0, 1)]
     public float smoothTime;
 
-    // Jarak (offset) antara kamera dan target agar kamera tidak berada tepat di dalam tubuh pemain.
-    // Catatan: Biasanya ditulis 'positionOffset', tapi 'positionOffsite' tetap bisa berfungsi.
+    // Offset / jarak kamera dari player
+    // Contoh:
+    // X = 0
+    // Y = 1
+    // Z = -10
     public Vector3 positionOffsite;
 
+    // =========================
+    // AWAKE
+    // =========================
 
-    // Awake dipanggil paling awal saat game baru dimulai (sebelum method Start)
+    // Dipanggil pertama kali saat game dimulai
     private void Awake()
     {
-        // Mencari objek di dalam game yang memiliki Tag "Player", lalu mengambil komponen Transform-nya
+        // Cari object yang memiliki tag "Player"
+        // lalu ambil Transform nya
         target = GameObject.FindGameObjectWithTag("Player").transform;
     }
 
-    // LateUpdate dipanggil setiap frame, tetapi selalu dieksekusi SETELAH Update() selesai.
-    // Sangat disarankan untuk pergerakan kamera agar kamera baru bergerak setelah pemain selesai bergerak di frame tersebut.
+    // =========================
+    // LATE UPDATE
+    // =========================
+
+    // LateUpdate dipakai untuk camera follow
+    // supaya player bergerak dulu,
+    // baru kamera mengikuti
     private void LateUpdate()
     {
-        Vector3 targetPosition = new Vector3(
-            target.position.x,
-            target.position.y,
-            -10f
-        );
+        // Menentukan posisi tujuan kamera
+        // Posisi player + offset kamera
+        Vector3 targetPosition = target.position + positionOffsite;
 
+        // Membuat kamera bergerak halus menuju player
         transform.position = Vector3.SmoothDamp(
+
+            // Posisi kamera sekarang
             transform.position,
+
+            // Posisi tujuan kamera
             targetPosition,
+
+            // Variabel kecepatan smooth
             ref velocity,
+
+            // Tingkat kehalusan kamera
             smoothTime
         );
     }
